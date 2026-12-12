@@ -1,0 +1,57 @@
+pipeline {
+    agent any
+    
+    tools {
+        maven 'Maven-3.9.6'
+        jdk 'JDK-17'
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Checking out reward-service code...'
+                checkout scm
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                dir('reward-service') {
+                    echo 'Building reward-service...'
+                    bat 'mvn clean install -DskipTests'
+                }
+            }
+        }
+        
+        stage('Unit Tests') {
+            steps {
+                dir('reward-service') {
+                    echo 'Running unit tests...'
+                    bat 'mvn test'
+                }
+            }
+        }
+        
+        stage('Package') {
+            steps {
+                dir('reward-service') {
+                    echo 'Packaging reward-service...'
+                    bat 'mvn package'
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            junit 'reward-service/target/surefire-reports/*.xml'
+        }
+        success {
+            archiveArtifacts artifacts: 'reward-service/target/*.jar', fingerprint: true
+            echo 'Reward Service build succeeded!'
+        }
+        failure {
+            echo 'Reward Service build failed!'
+        }
+    }
+}

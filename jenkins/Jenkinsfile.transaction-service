@@ -1,0 +1,57 @@
+pipeline {
+    agent any
+    
+    tools {
+        maven 'Maven-3.9.6'
+        jdk 'JDK-17'
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Checking out transaction-service code...'
+                checkout scm
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                dir('transaction-service') {
+                    echo 'Building transaction-service...'
+                    bat 'mvn clean install -DskipTests'
+                }
+            }
+        }
+        
+        stage('Unit Tests') {
+            steps {
+                dir('transaction-service') {
+                    echo 'Running unit tests...'
+                    bat 'mvn test'
+                }
+            }
+        }
+        
+        stage('Package') {
+            steps {
+                dir('transaction-service') {
+                    echo 'Packaging transaction-service...'
+                    bat 'mvn package'
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            junit 'transaction-service/target/surefire-reports/*.xml'
+        }
+        success {
+            archiveArtifacts artifacts: 'transaction-service/target/*.jar', fingerprint: true
+            echo 'Transaction Service build succeeded!'
+        }
+        failure {
+            echo 'Transaction Service build failed!'
+        }
+    }
+}

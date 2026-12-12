@@ -1,0 +1,57 @@
+pipeline {
+    agent any
+    
+    tools {
+        maven 'Maven-3.9.6'
+        jdk 'JDK-17'
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Checking out api-gateway code...'
+                checkout scm
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                dir('api-gateway') {
+                    echo 'Building api-gateway...'
+                    bat 'mvn clean install -DskipTests'
+                }
+            }
+        }
+        
+        stage('Unit Tests') {
+            steps {
+                dir('api-gateway') {
+                    echo 'Running unit tests...'
+                    bat 'mvn test'
+                }
+            }
+        }
+        
+        stage('Package') {
+            steps {
+                dir('api-gateway') {
+                    echo 'Packaging api-gateway...'
+                    bat 'mvn package'
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            junit 'api-gateway/target/surefire-reports/*.xml'
+        }
+        success {
+            archiveArtifacts artifacts: 'api-gateway/target/*.jar', fingerprint: true
+            echo 'API Gateway build succeeded!'
+        }
+        failure {
+            echo 'API Gateway build failed!'
+        }
+    }
+}

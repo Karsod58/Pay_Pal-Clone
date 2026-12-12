@@ -1,0 +1,36 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Smoke Test Suite" parallel="false" thread-count="1" verbose="1">
+    
+    <listeners>
+        <listener class-name="com.paypal.testautomation.listeners.ExtentReportListener"/>
+    </listeners>
+    
+    <test name="Smoke Tests">
+        <classes>
+            <class name="com.paypal.testautomation.api.AuthenticationTests">
+                <methods>
+                    <include name="testSignupSuccess"/>
+                    <include name="testLoginSuccess"/>
+                </methods>
+            </class>
+            <class name="com.paypal.testautomation.api.WalletServiceTests">
+                <methods>
+                    <include name="testCreateWallet"/>
+                    <include name="testCreditWallet"/>
+                </methods>
+            </class>
+            <class name="com.paypal.testautomation.api.TransactionServiceTests">
+                <methods>
+                    <include name="testCreateTransactionSuccess"/>
+                    <include name="testGetAllTransactions"/>
+                </methods>
+            </class>
+            <class name="com.paypal.testautomation.api.GatewayTests">
+                <methods>
+                    <include name="testGatewayRoutingToUserService"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+    
+</suite>

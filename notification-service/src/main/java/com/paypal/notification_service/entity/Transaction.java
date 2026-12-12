@@ -20,9 +20,9 @@ public class Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable = false)
+    @Column(name = "sender_user_id",nullable = false)
     private Long senderId;
-    @Column(nullable = false)
+    @Column(name = "receiver_user_id", nullable = false)
     private Long receiverId;
     @Column(nullable = false)
     @Positive(message = "Amount must be positive")

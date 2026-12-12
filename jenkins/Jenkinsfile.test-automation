@@ -1,0 +1,80 @@
+pipeline {
+    agent any
+    
+    tools {
+        maven 'Maven-3.9.6'
+        jdk 'JDK-17'
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Checking out test-automation code...'
+                checkout scm
+            }
+        }
+        
+        stage('Build Test Automation') {
+            steps {
+                dir('test-automation') {
+                    echo 'Building test-automation module...'
+                    bat 'mvn clean install -DskipTests'
+                }
+            }
+        }
+        
+        stage('Run API Tests') {
+            steps {
+                dir('test-automation') {
+                    echo 'Running API tests...'
+                    bat 'mvn test -DsuiteXmlFile=testng.xml'
+                }
+            }
+        }
+        
+        stage('Run Integration Tests') {
+            steps {
+                dir('test-automation') {
+                    echo 'Running integration tests...'
+                    bat 'mvn test -DsuiteXmlFile=testng-integration.xml'
+                }
+            }
+        }
+        
+        stage('Run E2E Tests') {
+            steps {
+                dir('test-automation') {
+                    echo 'Running E2E tests...'
+                    bat 'mvn test -DsuiteXmlFile=testng-e2e.xml'
+                }
+            }
+        }
+        
+        stage('Generate Extent Reports') {
+            steps {
+                echo 'Extent reports generated during test execution'
+            }
+        }
+    }
+    
+    post {
+        always {
+            junit 'test-automation/target/surefire-reports/*.xml'
+            
+            publishHTML([
+                allowMissing: false,
+                alwaysLinkToLastBuild: true,
+                keepAll: true,
+                reportDir: 'test-automation/target/extent-reports',
+                reportFiles: 'ExtentReport.html',
+                reportName: 'Extent Test Report'
+            ])
+        }
+        success {
+            echo 'Test Automation succeeded!'
+        }
+        failure {
+            echo 'Test Automation failed!'
+        }
+    }
+}

@@ -1,10 +1,10 @@
+
 package com.paypal.user_service.utils;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,50 +17,46 @@ import java.util.List;
 
 @Component
 public class JWTrequestFilter extends OncePerRequestFilter {
-    @Autowired
-    private JWTUtil jwtUtil;
-
+    private final JWTUtil jwtUtil;
+    public JWTrequestFilter(JWTUtil jwtUtil){
+        this.jwtUtil = jwtUtil;
+    }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-   final String  authorizationHeader=request.getHeader("Authorization");
-   String username=null;
-   String jwt=null;
-   if(authorizationHeader!=null && authorizationHeader.startsWith("Bearer")){
-       jwt=authorizationHeader.substring(7);
-       try {
-           username=jwtUtil.extractUsername(jwt);
-       }
-       catch (Exception e){
-       e.printStackTrace();
-       }
-   }
-   if(username!=null && SecurityContextHolder.getContext().getAuthentication()==null){ // authentication not done
-   //username=null not authenticated
-   if(jwtUtil.validateToken(jwt,username)){
-       UsernamePasswordAuthenticationToken authToken= new UsernamePasswordAuthenticationToken(username,null,null);
-       authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-       SecurityContextHolder.getContext().setAuthentication(authToken);
-   }
-   }
-   if(authorizationHeader!=null && authorizationHeader.startsWith("Bearer ")){
-       jwt=authorizationHeader.substring(7);
-       if(jwt==null || jwt.isBlank()){
-           filterChain.doFilter(request,response);
-           return;
-       }
-       try {
-           username=jwtUtil.extractUsername(jwt);
-           String role=jwtUtil.extractRole(jwt);
-           UsernamePasswordAuthenticationToken authToken=new UsernamePasswordAuthenticationToken(username,null, List.of(new SimpleGrantedAuthority(role)));
-           authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-           SecurityContextHolder.getContext().setAuthentication(authToken);
-       } catch (Exception e) {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+        final String authHeader = request.getHeader("Authorization");
+        String jwt = null;
+        String username = null;
 
-       }
-   }
-   else{
-       filterChain.doFilter(request,response);
-   }
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            jwt = authHeader.substring(7);
+            if (!jwt.isBlank()) {
+                try {
+                    username = jwtUtil.extractUsername(jwt);
+                    if (jwtUtil.validateToken(jwt, username)) {
+                        String role = jwtUtil.extractRole(jwt);
+                        UsernamePasswordAuthenticationToken authToken =
+                                new UsernamePasswordAuthenticationToken(
+                                        username,
+                                        null,
+                                        List.of(new SimpleGrantedAuthority(role))
+                                );
+                        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authToken);
+                    }
+                } catch (Exception e) {
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid JWT Token");
+                    return; // stop processing
+                }
+            }
+        }
+
+        // Continue the filter chain (always call at the end)
+        chain.doFilter(request, response);
+
+
     }
+
+
+
 }

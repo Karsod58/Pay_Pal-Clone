@@ -1,0 +1,57 @@
+pipeline {
+    agent any
+    
+    tools {
+        maven 'Maven-3.9.6'
+        jdk 'JDK-17'
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Checking out wallet-service code...'
+                checkout scm
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                dir('wallet-service') {
+                    echo 'Building wallet-service...'
+                    bat 'mvn clean install -DskipTests'
+                }
+            }
+        }
+        
+        stage('Unit Tests') {
+            steps {
+                dir('wallet-service') {
+                    echo 'Running unit tests...'
+                    bat 'mvn test'
+                }
+            }
+        }
+        
+        stage('Package') {
+            steps {
+                dir('wallet-service') {
+                    echo 'Packaging wallet-service...'
+                    bat 'mvn package'
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            junit 'wallet-service/target/surefire-reports/*.xml'
+        }
+        success {
+            archiveArtifacts artifacts: 'wallet-service/target/*.jar', fingerprint: true
+            echo 'Wallet Service build succeeded!'
+        }
+        failure {
+            echo 'Wallet Service build failed!'
+        }
+    }
+}
