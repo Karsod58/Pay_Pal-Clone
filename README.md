@@ -9,16 +9,9 @@ A modern, full-stack digital payment platform inspired by PayPal, built with Spr
 ![Tests](https://img.shields.io/badge/Tests-60%25%20Passing-yellow)
 ![Monitoring](https://img.shields.io/badge/Monitoring-Prometheus%20%2B%20Grafana-brightgreen)
 
-## 📸 Visual Documentation
-
-**[View System Screenshots & Dashboards →](SCREENSHOTS.md)**
-
-See live Grafana monitoring dashboards, Prometheus metrics, test execution results, and service health status with actual screenshots demonstrating the working system.
-
 ## 📚 Documentation
 
 - **[🚀 START HERE - Quick Start Guide](START_HERE_FINAL.md)** - New to the project? Start here!
-- **[📸 Visual Documentation & Screenshots](SCREENSHOTS.md)** - See the system in action with dashboard screenshots
 - **[📖 Complete Setup Guide](COMPLETE_SETUP_GUIDE.md)** - Comprehensive setup instructions
 - **[🔐 Authentication Analysis](AUTHENTICATION_ANALYSIS.md)** - Security implementation details
 - **[📊 Monitoring & Observability](OBSERVABILITY_GUIDE.md)** - Prometheus + Grafana setup
@@ -79,8 +72,6 @@ See live Grafana monitoring dashboards, Prometheus metrics, test execution resul
 - **Prometheus** (Port 9090) - Metrics collection from all services
 - **Grafana** (Port 3001) - Real-time dashboards and visualization
 - **Spring Boot Actuator** - Health checks and metrics endpoints
-
-**[📊 View Live Dashboard Screenshots](SCREENSHOTS.md)**
 
 ## 🚀 Quick Start
 

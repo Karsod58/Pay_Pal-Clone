@@ -1,0 +1,3 @@
+com\paypal\testautomation\models\CaptureRequest$CaptureRequestBuilder.class
+com\paypal\testautomation\observability\ObservabilityTests.class
+com\paypal\testautomation\models\CaptureRequest.class

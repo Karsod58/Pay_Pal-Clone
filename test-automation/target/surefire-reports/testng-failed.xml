@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite thread-count="1" name="Failed suite [PayPal Clone Test Suite]" guice-stage="DEVELOPMENT" verbose="0">
+  <listeners>
+    <listener class-name="com.paypal.testautomation.listeners.ExtentReportListener"/>
+  </listeners>
+  <test thread-count="1" name="API Tests(failed)" verbose="0">
+    <classes>
+      <class name="com.paypal.testautomation.api.TransactionServiceTests">
+        <methods>
+          <include name="setup"/>
+          <include name="testCreateTransactionSuccess"/>
+          <include name="testCreateTransactionNegativeAmount"/>
+          <include name="testCreateTransactionSameSenderReceiver"/>
+          <include name="testCreateTransactionInvalidReceiver"/>
+          <include name="testCreateTransactionLargeAmount"/>
+          <include name="testCreateTransactionZeroAmount"/>
+          <include name="testCreateTransactionInvalidSender"/>
+        </methods>
+      </class> <!-- com.paypal.testautomation.api.TransactionServiceTests -->
+      <class name="com.paypal.testautomation.api.WalletServiceTests">
+        <methods>
+          <include name="testHoldWalletFunds"/>
+          <include name="testDebitInsufficientBalance"/>
+          <include name="setup"/>
+          <include name="testGetWalletByUserId"/>
+          <include name="testReleaseHeldFunds"/>
+          <include name="testCreditNegativeAmount"/>
+          <include name="testDebitWallet"/>
+          <include name="testCreditZeroAmount"/>
+          <include name="testCreateWallet"/>
+          <include name="setupWalletAuthentication"/>
+          <include name="testCaptureHeldFunds"/>
+          <include name="testCreditWallet"/>
+        </methods>
+      </class> <!-- com.paypal.testautomation.api.WalletServiceTests -->
+      <class name="com.paypal.testautomation.api.AuthenticationTests">
+        <methods>
+          <include name="testSignupInvalidEmail"/>
+          <include name="setup"/>
+        </methods>
+      </class> <!-- com.paypal.testautomation.api.AuthenticationTests -->
+    </classes>
+  </test> <!-- API Tests(failed) -->
+  <test thread-count="1" name="Integration Tests(failed)" verbose="0">
+    <classes>
+      <class name="com.paypal.testautomation.integration.IntegrationTests">
+        <methods>
+          <include name="testTransactionTriggersNotification"/>
+          <include name="testTransactionUpdatesWallets"/>
+          <include name="testCompleteServiceIntegration"/>
+          <include name="setup"/>
+          <include name="testUserSignupCreatesWallet"/>
+        </methods>
+      </class> <!-- com.paypal.testautomation.integration.IntegrationTests -->
+    </classes>
+  </test> <!-- Integration Tests(failed) -->
+  <test thread-count="1" name="End-to-End Tests(failed)" verbose="0">
+    <classes>
+      <class name="com.paypal.testautomation.e2e.E2ETests">
+        <methods>
+          <include name="setup"/>
+          <include name="testFailedTransactionInsufficientBalance"/>
+          <include name="testMoneyTransferFlow"/>
+          <include name="testCompleteUserJourney"/>
+        </methods>
+      </class> <!-- com.paypal.testautomation.e2e.E2ETests -->
+    </classes>
+  </test> <!-- End-to-End Tests(failed) -->
+</suite> <!-- Failed suite [PayPal Clone Test Suite] -->

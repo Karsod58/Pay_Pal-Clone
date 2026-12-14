@@ -8,8 +8,9 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="api-gateway" />
-        <module name="notification-service" />
         <module name="user-service" />
+        <module name="test-automation" />
+        <module name="notification-service" />
       </profile>
       <profile name="Annotation profile for paypal-clone" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
