@@ -6,6 +6,23 @@ A modern, full-stack digital payment platform inspired by PayPal, built with Spr
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-green)
 ![React](https://img.shields.io/badge/React-18-blue)
 ![Microservices](https://img.shields.io/badge/Architecture-Microservices-orange)
+![Tests](https://img.shields.io/badge/Tests-60%25%20Passing-yellow)
+![Monitoring](https://img.shields.io/badge/Monitoring-Prometheus%20%2B%20Grafana-brightgreen)
+
+## 📸 Visual Documentation
+
+**[View System Screenshots & Dashboards →](SCREENSHOTS.md)**
+
+See live Grafana monitoring dashboards, Prometheus metrics, test execution results, and service health status with actual screenshots demonstrating the working system.
+
+## 📚 Documentation
+
+- **[🚀 START HERE - Quick Start Guide](START_HERE_FINAL.md)** - New to the project? Start here!
+- **[📸 Visual Documentation & Screenshots](SCREENSHOTS.md)** - See the system in action with dashboard screenshots
+- **[📖 Complete Setup Guide](COMPLETE_SETUP_GUIDE.md)** - Comprehensive setup instructions
+- **[🔐 Authentication Analysis](AUTHENTICATION_ANALYSIS.md)** - Security implementation details
+- **[📊 Monitoring & Observability](OBSERVABILITY_GUIDE.md)** - Prometheus + Grafana setup
+- **[🐛 Issues Fixed](ISSUES_FIXED.md)** - Bug fixes and improvements history
 
 ## 🌟 Features
 
@@ -28,6 +45,8 @@ A modern, full-stack digital payment platform inspired by PayPal, built with Spr
 - **Toast Notifications** - User feedback
 
 ## 🏗️ Architecture
+
+### System Overview
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -54,6 +73,14 @@ A modern, full-stack digital payment platform inspired by PayPal, built with Spr
                                          │  :9092  │
                                          └─────────┘
 ```
+
+### Monitoring Stack
+
+- **Prometheus** (Port 9090) - Metrics collection from all services
+- **Grafana** (Port 3001) - Real-time dashboards and visualization
+- **Spring Boot Actuator** - Health checks and metrics endpoints
+
+**[📊 View Live Dashboard Screenshots](SCREENSHOTS.md)**
 
 ## 🚀 Quick Start
 
@@ -98,6 +125,14 @@ npm run dev
 - **Frontend**: http://localhost:3000
 - **API Gateway**: http://localhost:8080
 - **Swagger UI**: http://localhost:8081/swagger-ui.html (User Service)
+- **Prometheus**: http://localhost:9090
+- **Grafana**: http://localhost:3001 (admin/admin)
+
+**💡 Tip:** Use the automated PowerShell scripts in the root directory for easier management:
+- `.\start-all-services.ps1` - Start all services at once
+- `.\check-services-health.ps1` - Verify all services are running
+- `.\restart-monitoring.ps1` - Restart Prometheus + Grafana
+- `.\stop-all-services.ps1` - Gracefully stop all services
 
 ## 📦 Services
 
