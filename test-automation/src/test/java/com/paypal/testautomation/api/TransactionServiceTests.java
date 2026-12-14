@@ -3,6 +3,7 @@ package com.paypal.testautomation.api;
 import com.paypal.testautomation.base.BaseTest;
 import com.paypal.testautomation.models.TransactionRequest;
 import com.paypal.testautomation.utils.TestDataBuilder;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.math.BigDecimal;
@@ -14,13 +15,18 @@ import static org.hamcrest.Matchers.*;
  * API tests for Transaction Service
  */
 public class TransactionServiceTests extends BaseTest {
+
+    @BeforeClass
+    public void setupTransactionAuthentication() {
+        setAuthToken(createAuthToken());
+    }
     
     @Test(priority = 1, description = "Verify creating a successful transaction")
     public void testCreateTransactionSuccess() {
         TransactionRequest request = TestDataBuilder.buildTransactionRequest(1L, 2L, BigDecimal.valueOf(50.00));
         
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(request)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -34,7 +40,7 @@ public class TransactionServiceTests extends BaseTest {
         TransactionRequest request = TestDataBuilder.buildTransactionRequest(99999L, 2L, BigDecimal.valueOf(50.00));
         
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(request)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -48,7 +54,7 @@ public class TransactionServiceTests extends BaseTest {
         TransactionRequest request = TestDataBuilder.buildTransactionRequest(1L, 99999L, BigDecimal.valueOf(50.00));
         
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(request)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -62,7 +68,7 @@ public class TransactionServiceTests extends BaseTest {
         TransactionRequest request = TestDataBuilder.buildTransactionRequest(1L, 2L, BigDecimal.valueOf(-50.00));
         
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(request)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -76,7 +82,7 @@ public class TransactionServiceTests extends BaseTest {
         TransactionRequest request = TestDataBuilder.buildTransactionRequest(1L, 2L, BigDecimal.ZERO);
         
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(request)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -88,7 +94,7 @@ public class TransactionServiceTests extends BaseTest {
     @Test(priority = 6, description = "Verify getting all transactions")
     public void testGetAllTransactions() {
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(transactionServiceUri + "/api/transactions/all")
         .then()
@@ -101,7 +107,7 @@ public class TransactionServiceTests extends BaseTest {
         TransactionRequest request = TestDataBuilder.buildTransactionRequest(1L, 1L, BigDecimal.valueOf(50.00));
         
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(request)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -115,7 +121,7 @@ public class TransactionServiceTests extends BaseTest {
         TransactionRequest request = TestDataBuilder.buildTransactionRequest(1L, 2L, BigDecimal.valueOf(1000000.00));
         
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(request)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")

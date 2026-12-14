@@ -12,5 +12,4 @@ import lombok.NoArgsConstructor;
 public class NotificationRequest {
     private Long userId;
     private String message;
-    private String type;
 }

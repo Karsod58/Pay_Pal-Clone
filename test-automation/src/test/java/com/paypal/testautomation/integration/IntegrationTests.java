@@ -4,6 +4,7 @@ import com.paypal.testautomation.base.BaseTest;
 import com.paypal.testautomation.models.*;
 import com.paypal.testautomation.utils.TestDataBuilder;
 import io.restassured.response.Response;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.math.BigDecimal;
@@ -16,6 +17,11 @@ import static org.testng.Assert.*;
  * Integration tests for service-to-service communication
  */
 public class IntegrationTests extends BaseTest {
+
+    @BeforeClass
+    public void setupTransactionAuthentication() {
+        setAuthToken(createAuthToken());
+    }
     
     @Test(priority = 1, description = "Verify user signup triggers wallet creation")
     public void testUserSignupCreatesWallet() {
@@ -36,7 +42,7 @@ public class IntegrationTests extends BaseTest {
         // Try to get the wallet (may or may not exist depending on implementation)
         // This tests the Feign client integration
         given()
-                .spec(requestSpec)
+                .spec(walletRequestSpec())
         .when()
                 .get(walletServiceUri + "/api/v1/wallets/1")
         .then()
@@ -53,14 +59,14 @@ public class IntegrationTests extends BaseTest {
         // Credit sender's wallet first
         WalletOperationRequest creditRequest = TestDataBuilder.buildCreditRequest(senderId, BigDecimal.valueOf(500.00), "Setup");
         given()
-                .spec(requestSpec)
+                .spec(walletRequestSpec())
                 .body(creditRequest)
         .when()
                 .post(walletServiceUri + "/api/v1/wallets/credit");
         
         // Get sender's balance before transaction
         Response senderBefore = given()
-                .spec(requestSpec)
+                .spec(walletRequestSpec())
         .when()
                 .get(walletServiceUri + "/api/v1/wallets/" + senderId)
         .then()
@@ -70,7 +76,7 @@ public class IntegrationTests extends BaseTest {
         TransactionRequest txnRequest = TestDataBuilder.buildTransactionRequest(senderId, receiverId, amount);
         
         Response txnResponse = given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(txnRequest)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -84,7 +90,7 @@ public class IntegrationTests extends BaseTest {
         if (txnResponse.statusCode() == 200 || txnResponse.statusCode() == 201) {
             // Get sender's balance after transaction
             given()
-                    .spec(requestSpec)
+                    .spec(walletRequestSpec())
             .when()
                     .get(walletServiceUri + "/api/v1/wallets/" + senderId)
             .then()
@@ -100,11 +106,11 @@ public class IntegrationTests extends BaseTest {
         
         // Credit sender
         WalletOperationRequest creditRequest = TestDataBuilder.buildCreditRequest(senderId, BigDecimal.valueOf(300.00), "Setup");
-        given().spec(requestSpec).body(creditRequest).post(walletServiceUri + "/api/v1/wallets/credit");
+        given().spec(walletRequestSpec()).body(creditRequest).post(walletServiceUri + "/api/v1/wallets/credit");
         
         // Create transaction
         TransactionRequest txnRequest = TestDataBuilder.buildTransactionRequest(senderId, receiverId, BigDecimal.valueOf(50.00));
-        given().spec(requestSpec).body(txnRequest).post(transactionServiceUri + "/api/transactions/create");
+        given().spec(authenticatedRequestSpec()).body(txnRequest).post(transactionServiceUri + "/api/transactions/create");
         
         // Wait for Kafka event processing
         try {
@@ -151,13 +157,13 @@ public class IntegrationTests extends BaseTest {
         
         // 2. Credit user1's wallet
         WalletOperationRequest creditRequest = TestDataBuilder.buildCreditRequest(1L, BigDecimal.valueOf(1000.00), "Initial deposit");
-        given().spec(requestSpec).body(creditRequest).post(walletServiceUri + "/api/v1/wallets/credit");
+        given().spec(walletRequestSpec()).body(creditRequest).post(walletServiceUri + "/api/v1/wallets/credit");
         
         // 3. Create transaction from user1 to user2
         TransactionRequest txnRequest = TestDataBuilder.buildTransactionRequest(1L, 2L, BigDecimal.valueOf(200.00));
         
         Response txnResponse = given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(txnRequest)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -168,7 +174,7 @@ public class IntegrationTests extends BaseTest {
         
         // 4. Verify transaction history
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(transactionServiceUri + "/api/transactions/all")
         .then()

@@ -20,7 +20,10 @@ public class SecurityConfig {
         http
                 .cors(Customizer.withDefaults())
                 .csrf(csrf->csrf.disable())
-                .authorizeHttpRequests(auth->auth.requestMatchers("api/transactions/**").permitAll().anyRequest().authenticated());
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
+                        // Removed permitAll for /api/transactions/** - now requires authentication
+                        .anyRequest().authenticated());
         return http.build();
     }
 

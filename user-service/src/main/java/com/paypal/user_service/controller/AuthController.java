@@ -1,6 +1,7 @@
 
 package com.paypal.user_service.controller;
 
+import com.paypal.user_service.dto.ApiResponse;
 import com.paypal.user_service.dto.JwtResponse;
 import com.paypal.user_service.dto.LoginRequest;
 import com.paypal.user_service.dto.SignupRequest;
@@ -47,21 +48,21 @@ public class AuthController {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             return ResponseEntity
                     .badRequest()
-                    .body("⚠️ User already exists");
+                    .body(new ApiResponse("User already exists", false));
         }
 
         // 2. Map request -> User entity
         User user = new User();
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setRole("ROLE_USER"); // ✅ Better for Spring Security
+        user.setRole("ROLE_USER");
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         // 3. Use service to create user + wallet
         User savedUser = userService.createUser(user);
 
         // 4. Return safe response
-        return ResponseEntity.ok("✅ User registered successfully with ID: " + savedUser.getId());
+        return ResponseEntity.ok(new ApiResponse("User registered successfully", true, savedUser.getId()));
     }
 
 
@@ -74,12 +75,12 @@ public class AuthController {
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         Optional<User> userOpt = userRepository.findByEmail(request.getEmail());
         if (userOpt.isEmpty()) {
-            return ResponseEntity.status(401).body("❌ User not found");
+            return ResponseEntity.status(401).body(new ApiResponse("User not found", false));
         }
 
         User user = userOpt.get();
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            return ResponseEntity.status(401).body("❌ Invalid credentials");
+            return ResponseEntity.status(401).body(new ApiResponse("Invalid credentials", false));
         }
 
         // Generate token with claims

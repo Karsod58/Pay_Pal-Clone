@@ -4,6 +4,7 @@ import com.paypal.testautomation.base.BaseTest;
 import com.paypal.testautomation.models.*;
 import com.paypal.testautomation.utils.TestDataBuilder;
 import io.restassured.response.Response;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.math.BigDecimal;
@@ -16,6 +17,11 @@ import static org.testng.Assert.*;
  * End-to-end test flows for complete user journeys
  */
 public class E2ETests extends BaseTest {
+
+    @BeforeClass
+    public void setupTransactionAuthentication() {
+        setAuthToken(createAuthToken());
+    }
     
     @Test(priority = 1, description = "Complete user journey: signup → login → wallet operations → transaction")
     public void testCompleteUserJourney() {
@@ -40,17 +46,15 @@ public class E2ETests extends BaseTest {
         System.out.println("Step 2: Logging in user");
         LoginRequest loginRequest = TestDataBuilder.buildLoginRequest(signupRequest.getEmail(), signupRequest.getPassword());
         
-        Response loginResponse = given()
+        given()
                 .spec(requestSpec)
                 .body(loginRequest)
         .when()
                 .post(userServiceUri + "/auth/login")
         .then()
                 .statusCode(anyOf(is(200), is(201)))
-                .body("token", notNullValue())
-                .extract().response();
+                .body("token", not(emptyOrNullString()));
         
-        String token = loginResponse.path("token");
         System.out.println("Login successful, token obtained");
         
         // Step 3: Check Wallet
@@ -58,8 +62,7 @@ public class E2ETests extends BaseTest {
         Long userId = 1L;
         
         given()
-                .spec(requestSpec)
-                .header("Authorization", "Bearer " + token)
+                .spec(walletRequestSpec())
         .when()
                 .get(walletServiceUri + "/api/v1/wallets/" + userId)
         .then()
@@ -71,7 +74,7 @@ public class E2ETests extends BaseTest {
         WalletOperationRequest creditRequest = TestDataBuilder.buildCreditRequest(userId, BigDecimal.valueOf(500.00), "Initial deposit");
         
         Response creditResponse = given()
-                .spec(requestSpec)
+                .spec(walletRequestSpec())
                 .body(creditRequest)
         .when()
                 .post(walletServiceUri + "/api/v1/wallets/credit")
@@ -86,7 +89,7 @@ public class E2ETests extends BaseTest {
         TransactionRequest txnRequest = TestDataBuilder.buildTransactionRequest(userId, 2L, BigDecimal.valueOf(100.00));
         
         Response txnResponse = given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(txnRequest)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -100,7 +103,7 @@ public class E2ETests extends BaseTest {
         System.out.println("Step 6: Verifying transaction history");
         
         Response historyResponse = given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(transactionServiceUri + "/api/transactions/all")
         .then()
@@ -148,7 +151,7 @@ public class E2ETests extends BaseTest {
         WalletOperationRequest creditRequest = TestDataBuilder.buildCreditRequest(user1Id, BigDecimal.valueOf(1000.00), "Initial balance");
         
         given()
-                .spec(requestSpec)
+                .spec(walletRequestSpec())
                 .body(creditRequest)
         .when()
                 .post(walletServiceUri + "/api/v1/wallets/credit")
@@ -158,7 +161,7 @@ public class E2ETests extends BaseTest {
         // Step 4: Get User 1 balance before transfer
         System.out.println("Step 4: Checking User 1 balance before transfer");
         Response user1Before = given()
-                .spec(requestSpec)
+                .spec(walletRequestSpec())
         .when()
                 .get(walletServiceUri + "/api/v1/wallets/" + user1Id)
         .then()
@@ -171,7 +174,7 @@ public class E2ETests extends BaseTest {
         TransactionRequest transferRequest = TestDataBuilder.buildTransactionRequest(user1Id, user2Id, BigDecimal.valueOf(250.00));
         
         Response transferResponse = given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(transferRequest)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")
@@ -184,7 +187,7 @@ public class E2ETests extends BaseTest {
         // Step 6: Verify User 1 balance after transfer
         System.out.println("Step 6: Checking User 1 balance after transfer");
         Response user1After = given()
-                .spec(requestSpec)
+                .spec(walletRequestSpec())
         .when()
                 .get(walletServiceUri + "/api/v1/wallets/" + user1Id)
         .then()
@@ -195,7 +198,7 @@ public class E2ETests extends BaseTest {
         // Step 7: Verify User 2 balance after transfer
         System.out.println("Step 7: Checking User 2 balance after transfer");
         Response user2After = given()
-                .spec(requestSpec)
+                .spec(walletRequestSpec())
         .when()
                 .get(walletServiceUri + "/api/v1/wallets/" + user2Id)
         .then()
@@ -206,7 +209,7 @@ public class E2ETests extends BaseTest {
         // Step 8: Verify transaction record exists
         System.out.println("Step 8: Verifying transaction record");
         Response transactions = given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(transactionServiceUri + "/api/transactions/all")
         .then()
@@ -231,13 +234,13 @@ public class E2ETests extends BaseTest {
         
         // Credit small amount
         WalletOperationRequest creditRequest = TestDataBuilder.buildCreditRequest(1L, BigDecimal.valueOf(50.00), "Small balance");
-        given().spec(requestSpec).body(creditRequest).post(walletServiceUri + "/api/v1/wallets/credit");
+        given().spec(walletRequestSpec()).body(creditRequest).post(walletServiceUri + "/api/v1/wallets/credit");
         
         // Try to send more than balance
         TransactionRequest txnRequest = TestDataBuilder.buildTransactionRequest(1L, 2L, BigDecimal.valueOf(500.00));
         
         Response response = given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .body(txnRequest)
         .when()
                 .post(transactionServiceUri + "/api/transactions/create")

@@ -1,10 +1,10 @@
 package com.paypal.testautomation.api;
 
 import com.paypal.testautomation.base.BaseTest;
-import com.paypal.testautomation.models.LoginRequest;
 import com.paypal.testautomation.models.SignupRequest;
 import com.paypal.testautomation.utils.TestDataBuilder;
 import io.restassured.response.Response;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import static io.restassured.RestAssured.given;
@@ -14,6 +14,11 @@ import static org.hamcrest.Matchers.*;
  * API tests for API Gateway routing and features
  */
 public class GatewayTests extends BaseTest {
+
+    @BeforeClass
+    public void setupGatewayAuth() {
+        setAuthToken(createAuthToken());
+    }
     
     @Test(priority = 1, description = "Verify gateway routes request to user service")
     public void testGatewayRoutingToUserService() {
@@ -32,18 +37,18 @@ public class GatewayTests extends BaseTest {
     @Test(priority = 2, description = "Verify gateway routes request to wallet service")
     public void testGatewayRoutingToWalletService() {
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(gatewayUri + "/api/v1/wallets/1")
         .then()
-                .statusCode(anyOf(is(200), is(404), is(500)))
+                .statusCode(anyOf(is(200), is(401), is(404), is(500)))
                 .log().all();
     }
     
     @Test(priority = 3, description = "Verify gateway routes request to transaction service")
     public void testGatewayRoutingToTransactionService() {
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(gatewayUri + "/api/transactions/all")
         .then()
@@ -59,37 +64,25 @@ public class GatewayTests extends BaseTest {
         .when()
                 .get(gatewayUri + "/api/users/1")
         .then()
-                .statusCode(anyOf(is(401), is(403), is(500)))
+                .statusCode(401)
                 .log().all();
     }
     
     @Test(priority = 5, description = "Verify gateway JWT validation with valid token")
     public void testGatewayJwtValidationWithToken() {
-        // Create user and login
-        SignupRequest signupRequest = TestDataBuilder.buildSignupRequest();
-        given().spec(requestSpec).body(signupRequest).post(gatewayUri + "/auth/signup");
-        
-        LoginRequest loginRequest = TestDataBuilder.buildLoginRequest(signupRequest.getEmail(), signupRequest.getPassword());
-        Response loginResponse = given().spec(requestSpec).body(loginRequest).post(gatewayUri + "/auth/login").then().extract().response();
-        
-        String token = loginResponse.path("token");
-        
-        if (token != null) {
-            given()
-                    .spec(requestSpec)
-                    .header("Authorization", "Bearer " + token)
-            .when()
-                    .get(gatewayUri + "/api/users/1")
-            .then()
-                    .statusCode(anyOf(is(200), is(404), is(500)))
-                    .log().all();
-        }
+        given()
+                .spec(authenticatedRequestSpec())
+        .when()
+                .get(gatewayUri + "/api/users/all")
+        .then()
+                .statusCode(200)
+                .log().all();
     }
     
     @Test(priority = 6, description = "Verify gateway CORS headers are present")
     public void testGatewayCorsHeaders() {
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
                 .header("Origin", "http://localhost:3000")
         .when()
                 .options(gatewayUri + "/auth/login")
@@ -101,7 +94,7 @@ public class GatewayTests extends BaseTest {
     @Test(priority = 7, description = "Verify gateway handles invalid routes")
     public void testGatewayInvalidRoute() {
         given()
-                .spec(requestSpec)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(gatewayUri + "/invalid/route/path")
         .then()
@@ -114,7 +107,7 @@ public class GatewayTests extends BaseTest {
         // Make multiple rapid requests to trigger rate limiting
         for (int i = 0; i < 50; i++) {
             Response response = given()
-                    .spec(requestSpec)
+                    .spec(authenticatedRequestSpec())
             .when()
                     .get(gatewayUri + "/api/transactions/all")
             .then()

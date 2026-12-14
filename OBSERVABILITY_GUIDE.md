@@ -4,6 +4,23 @@
 
 This guide explains how to set up Prometheus and Grafana for monitoring PayPal Clone microservices on Windows.
 
+## Verify service health and metrics
+
+The test automation module includes checks for the `/actuator/health` and
+`/actuator/prometheus` endpoints on all six services. Start the services and
+their dependencies first (including Redis, which the API Gateway health check
+requires). Restart `user-service`, `transaction-service`, and `wallet-service`
+after rebuilding so the actuator access changes are loaded, then run from the
+repository root:
+
+```powershell
+.\api-gateway\mvnw.cmd -f pom.xml -pl test-automation test "-Dtestng.suiteXmlFile=testng-observability.xml"
+```
+
+The suite requires every health endpoint to report `UP` and every Prometheus
+endpoint to return JVM metrics. Prometheus scraping is permitted for these
+actuator endpoints; application API authorization is unchanged.
+
 ## Architecture
 
 ```

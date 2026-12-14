@@ -22,9 +22,10 @@
         <rest-assured.version>5.3.2</rest-assured.version>
         <testng.version>7.8.0</testng.version>
         <extent-reports.version>5.1.1</extent-reports.version>
-        <jackson.version>2.15.3</jackson.version>
+        <jackson.version>2.19.0</jackson.version>
         <lombok.version>1.18.30</lombok.version>
         <spring-kafka-test.version>3.1.0</spring-kafka-test.version>
+        <testng.suiteXmlFile>testng.xml</testng.suiteXmlFile>
     </properties>
 
     <dependencies>
@@ -131,7 +132,7 @@
                 <version>3.1.2</version>
                 <configuration>
                     <suiteXmlFiles>
-                        <suiteXmlFile>testng.xml</suiteXmlFile>
+                        <suiteXmlFile>${testng.suiteXmlFile}</suiteXmlFile>
                     </suiteXmlFiles>
                     <testFailureIgnore>false</testFailureIgnore>
                     <properties>
@@ -145,6 +146,13 @@
                         </property>
                     </properties>
                 </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-testng</artifactId>
+                        <version>3.1.2</version>
+                    </dependency>
+                </dependencies>
             </plugin>
 
             <!-- Maven Failsafe Plugin for integration tests -->

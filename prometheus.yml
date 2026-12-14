@@ -12,7 +12,7 @@ scrape_configs:
   - job_name: 'user-service'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['localhost:8081']
+      - targets: ['host.docker.internal:8081']
         labels:
           service: 'user-service'
 
@@ -20,7 +20,7 @@ scrape_configs:
   - job_name: 'transaction-service'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['localhost:8082']
+      - targets: ['host.docker.internal:8082']
         labels:
           service: 'transaction-service'
 
@@ -28,7 +28,7 @@ scrape_configs:
   - job_name: 'wallet-service'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['localhost:8083']
+      - targets: ['host.docker.internal:8083']
         labels:
           service: 'wallet-service'
 
@@ -36,7 +36,7 @@ scrape_configs:
   - job_name: 'notification-service'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['localhost:8084']
+      - targets: ['host.docker.internal:8084']
         labels:
           service: 'notification-service'
 
@@ -44,7 +44,7 @@ scrape_configs:
   - job_name: 'reward-service'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['localhost:8085']
+      - targets: ['host.docker.internal:8085']
         labels:
           service: 'reward-service'
 
@@ -52,6 +52,6 @@ scrape_configs:
   - job_name: 'api-gateway'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['localhost:8080']
+      - targets: ['host.docker.internal:8080']
         labels:
           service: 'api-gateway'

@@ -11,4 +11,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class WalletRequest {
     private Long userId;
+    private String currency;
 }

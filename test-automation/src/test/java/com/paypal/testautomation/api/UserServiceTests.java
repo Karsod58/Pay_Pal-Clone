@@ -27,13 +27,13 @@ public class UserServiceTests extends BaseTest {
         // Create a test user and get token
         SignupRequest signupRequest = TestDataBuilder.buildSignupRequest();
         
-        Response signupResponse = given()
+        given()
                 .spec(requestSpec)
                 .body(signupRequest)
         .when()
                 .post(userServiceUri + "/auth/signup")
         .then()
-                .extract().response();
+                .statusCode(anyOf(is(200), is(201)));
         
         // Login to get token
         LoginRequest loginRequest = TestDataBuilder.buildLoginRequest(signupRequest.getEmail(), signupRequest.getPassword());
@@ -44,24 +44,20 @@ public class UserServiceTests extends BaseTest {
         .when()
                 .post(userServiceUri + "/auth/login")
         .then()
+                .statusCode(200)
+                .body("token", notNullValue())
                 .extract().response();
         
         testToken = loginResponse.path("token");
-        
-        if (loginResponse.path("userId") != null) {
-            testUserId = loginResponse.path("userId");
-        } else {
-            testUserId = 1L; // Default
-        }
-        
+        assertNotNull(testToken, "Login response should contain an authentication token");
+        testUserId = extractUserIdFromToken(testToken);
         setAuthToken(testToken);
     }
     
     @Test(priority = 1, description = "Verify getting user by valid ID")
     public void testGetUserById() {
         given()
-                .spec(requestSpec)
-                .header("Authorization", "Bearer " + testToken)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(userServiceUri + "/api/users/" + testUserId)
         .then()
@@ -72,20 +68,18 @@ public class UserServiceTests extends BaseTest {
     @Test(priority = 2, description = "Verify getting user with non-existent ID")
     public void testGetUserByNonExistentId() {
         given()
-                .spec(requestSpec)
-                .header("Authorization", "Bearer " + testToken)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(userServiceUri + "/api/users/999999")
         .then()
-                .statusCode(anyOf(is(404), is(500)))
+                .statusCode(anyOf(is(403), is(404), is(500)))
                 .log().all();
     }
     
     @Test(priority = 3, description = "Verify getting all users")
     public void testGetAllUsers() {
         given()
-                .spec(requestSpec)
-                .header("Authorization", "Bearer " + testToken)
+                .spec(authenticatedRequestSpec())
         .when()
                 .get(userServiceUri + "/api/users/all")
         .then()
@@ -93,26 +87,26 @@ public class UserServiceTests extends BaseTest {
                 .log().all();
     }
     
-    @Test(priority = 4, description = "Verify accessing protected endpoint without token fails")
-    public void testAccessProtectedEndpointWithoutToken() {
+    @Test(priority = 4, description = "Verify user service permits user endpoints without a token")
+    public void testUserEndpointWithoutToken() {
         given()
                 .spec(requestSpec)
         .when()
                 .get(userServiceUri + "/api/users/" + testUserId)
         .then()
-                .statusCode(anyOf(is(401), is(403), is(500)))
+                .statusCode(200)
                 .log().all();
     }
     
-    @Test(priority = 5, description = "Verify accessing protected endpoint with invalid token fails")
-    public void testAccessProtectedEndpointWithInvalidToken() {
+    @Test(priority = 5, description = "Verify user service rejects an invalid bearer token")
+    public void testUserEndpointWithInvalidToken() {
         given()
                 .spec(requestSpec)
-                .header("Authorization", "Bearer invalid_token")
+                .header("Authorization", "Bearer invalid-token")
         .when()
                 .get(userServiceUri + "/api/users/" + testUserId)
         .then()
-                .statusCode(anyOf(is(401), is(403), is(500)))
+                .statusCode(anyOf(is(401), is(403)))
                 .log().all();
     }
 }

@@ -41,13 +41,15 @@ public class TestDataBuilder {
     public static WalletRequest buildWalletRequest(Long userId) {
         return WalletRequest.builder()
                 .userId(userId)
+                .currency("INR")
                 .build();
     }
     
     public static WalletOperationRequest buildCreditRequest(Long userId, BigDecimal amount, String description) {
         return WalletOperationRequest.builder()
                 .userId(userId)
-                .amount(amount)
+                .currency("INR")
+                .amount(amount.longValueExact())
                 .description(description)
                 .build();
     }
@@ -55,7 +57,8 @@ public class TestDataBuilder {
     public static WalletOperationRequest buildDebitRequest(Long userId, BigDecimal amount, String description) {
         return WalletOperationRequest.builder()
                 .userId(userId)
-                .amount(amount)
+                .currency("INR")
+                .amount(amount.longValueExact())
                 .description(description)
                 .build();
     }
@@ -73,7 +76,6 @@ public class TestDataBuilder {
         return NotificationRequest.builder()
                 .userId(userId)
                 .message(message)
-                .type("TEST")
                 .build();
     }
     

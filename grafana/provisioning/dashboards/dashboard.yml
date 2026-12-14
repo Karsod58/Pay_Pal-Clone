@@ -11,4 +11,4 @@ providers:
     updateIntervalSeconds: 10
     allowUiUpdates: true
     options:
-      path: D:\Desktop\paypal_clone\grafana\dashboards
+      path: /var/lib/grafana/dashboards

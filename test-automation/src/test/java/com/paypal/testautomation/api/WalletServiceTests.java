@@ -1,10 +1,12 @@
 package com.paypal.testautomation.api;
 
 import com.paypal.testautomation.base.BaseTest;
+import com.paypal.testautomation.models.CaptureRequest;
 import com.paypal.testautomation.models.WalletOperationRequest;
 import com.paypal.testautomation.models.WalletRequest;
 import com.paypal.testautomation.utils.TestDataBuilder;
 import org.testng.annotations.Test;
+import org.testng.annotations.BeforeClass;
 
 import java.math.BigDecimal;
 
@@ -15,6 +17,11 @@ import static org.hamcrest.Matchers.*;
  * API tests for Wallet Service operations
  */
 public class WalletServiceTests extends BaseTest {
+
+    @BeforeClass
+    public void setupWalletAuthentication() {
+        requestSpec = walletRequestSpec();
+    }
     
     @Test(priority = 1, description = "Verify creating a new wallet")
     public void testCreateWallet() {
@@ -150,10 +157,18 @@ public class WalletServiceTests extends BaseTest {
         given().spec(requestSpec).body(creditRequest).post(walletServiceUri + "/api/v1/wallets/credit");
         
         WalletOperationRequest holdRequest = TestDataBuilder.buildDebitRequest(userId, BigDecimal.valueOf(50.00), "Hold for capture");
-        given().spec(requestSpec).body(holdRequest).post(walletServiceUri + "/api/v1/wallets/hold");
-        
-        // Capture
-        WalletOperationRequest captureRequest = TestDataBuilder.buildDebitRequest(userId, BigDecimal.valueOf(50.00), "Capture");
+        String holdReference = given()
+                .spec(requestSpec)
+                .body(holdRequest)
+                .post(walletServiceUri + "/api/v1/wallets/hold")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("holdReference");
+
+        CaptureRequest captureRequest = CaptureRequest.builder()
+                .holdReference(holdReference)
+                .build();
         
         given()
                 .spec(requestSpec)

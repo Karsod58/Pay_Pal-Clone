@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.math.BigDecimal;
 
 @Data
 @Builder
@@ -12,6 +11,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class WalletOperationRequest {
     private Long userId;
-    private BigDecimal amount;
+    private String currency;
+    private Long amount;
     private String description;
 }
